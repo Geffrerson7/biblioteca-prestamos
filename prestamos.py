@@ -77,9 +77,9 @@ def dias_de_atraso(fecha_limite, fecha_devolucion):
     transcurridos después de la fecha límite (límite día 10,
     devolución día 11 -> 1).
     """
-    if fecha_devolucion < fecha_limite:
+    if fecha_devolucion <= fecha_limite:
         return 0
-    return (fecha_devolucion - fecha_limite).days + 1
+    return (fecha_devolucion - fecha_limite).days
 
 
 def devolver(prestamos, id_prestamo, fecha):

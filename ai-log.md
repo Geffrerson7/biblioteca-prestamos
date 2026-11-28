@@ -89,6 +89,16 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** aceptado. Por qué: los valores esperados salen del docstring ("0 si se devuelve en la fecha límite o antes"; "límite día 10, devolución día 11 -> 1"), no de lo que devuelve el código. Los tests que traía el proyecto solo probaban devoluciones antes de la fecha límite, por eso el error no se veía. El error estaba a la vista en el reporte después de `feat: devolver`: Lucía, que devolvió en la fecha límite, salía con 1 día de atraso, y Carlos con 2 en vez de 1. Lo corrijo en su origen (`dias_de_atraso`) y no lo compenso dentro de `calcular_multa`.
 - **Cómo lo verifiqué:** `git diff --stat` muestra solo 8 líneas nuevas en `test_prestamos.py`. `python -m pytest` → `2 failed, 16 passed`. Los dos fallan por la aserción (`assert 1 == 0` y `assert 2 == 1`), no por `NotImplementedError`: demuestran el error del código provisto. Commit: `test: dias_de_atraso (RED)`.
 
+### Entrada 6
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** corrección del error en `dias_de_atraso` (`fix:`)
+- **Prompt clave (literal):**
+  > Corrige dias_de_atraso en prestamos.py para que cumpla su docstring y pasen los tests. No modifiques los tests ni ninguna otra función.
+- **Qué propuso el agente:** cambió dos líneas de `dias_de_atraso`: la comparación pasó de `<` a `<=` (devolver en la fecha límite da 0) y quitó el `+ 1` del cálculo de días.
+- **Decisión:** aceptado. Por qué: es la corrección mínima y en el origen. Ahora cumple el docstring ("0 si se devuelve en la fecha límite o antes"; "límite día 10, devolución día 11 -> 1") sin tocar los tests ni compensar nada dentro de `calcular_multa`.
+- **Cómo lo verifiqué:** `git show HEAD` muestra que solo cambian esas 2 líneas de `prestamos.py`. `python -m pytest` → `18 passed`: los dos tests RED pasan y los 16 anteriores siguen en verde. `python reporte.py` ahora muestra Ana 0, Lucía 0, Carlos 1 y Rosa 32, los valores que había calculado a mano a partir del docstring. Commit: `fix: dias_de_atraso`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
