@@ -9,7 +9,7 @@ from datetime import date
 
 import pytest
 
-from prestamos import dias_de_atraso, prestar
+from prestamos import devolver, dias_de_atraso, prestar
 
 HOY = date(2026, 11, 2)
 
@@ -102,3 +102,67 @@ def test_dias_de_atraso_devuelto_un_dia_antes_es_0():
 
 def test_dias_de_atraso_devuelto_una_semana_antes_es_0():
     assert dias_de_atraso(date(2026, 11, 10), date(2026, 11, 3)) == 0
+
+
+def test_devolver_guarda_la_fecha_y_devuelve_el_prestamo():
+    prestamos = [prestamo(1, "L1", "Ana Quispe")]
+    fecha = date(2026, 11, 13)
+    devuelto = devolver(prestamos, 1, fecha)
+    assert devuelto == {
+        "id": 1,
+        "libro_id": "L1",
+        "usuario": "Ana Quispe",
+        "fecha_prestamo": date(2026, 10, 20),
+        "fecha_limite": date(2026, 11, 3),
+        "devuelto": fecha,
+        "renovado": False,
+    }
+    assert prestamos == [devuelto]
+    assert len(prestamos) == 1
+
+
+def test_devolver_muta_el_dict_de_la_lista():
+    prestamos = [prestamo(1, "L1", "Ana Quispe")]
+    original = prestamos[0]
+    fecha = date(2026, 11, 13)
+    devolver(prestamos, 1, fecha)
+    assert prestamos[0] is original
+    assert original["devuelto"] == fecha
+
+
+def test_devolver_id_inexistente_da_error():
+    prestamos = [prestamo(1, "L1", "Ana Quispe")]
+    with pytest.raises(ValueError, match=r"^No existe el préstamo 7$"):
+        devolver(prestamos, 7, date(2026, 11, 13))
+    assert prestamos == [prestamo(1, "L1", "Ana Quispe")]
+
+
+def test_devolver_lista_vacia_da_error():
+    prestamos = []
+    with pytest.raises(ValueError, match=r"^No existe el préstamo 1$"):
+        devolver(prestamos, 1, date(2026, 11, 13))
+    assert prestamos == []
+
+
+def test_devolver_ya_devuelto_da_error():
+    fecha_original = date(2026, 11, 1)
+    prestamos = [prestamo(7, "L7", "Ana Quispe", devuelto=fecha_original)]
+    with pytest.raises(ValueError, match=r"^El préstamo 7 ya fue devuelto$"):
+        devolver(prestamos, 7, date(2026, 11, 13))
+    assert len(prestamos) == 1
+    assert prestamos[0]["devuelto"] == fecha_original
+
+
+def test_devolver_actualiza_solo_el_prestamo_pedido():
+    fecha_ya_devuelto = date(2026, 11, 1)
+    prestamos = [
+        prestamo(1, "L1", "Ana Quispe", devuelto=fecha_ya_devuelto),
+        prestamo(2, "L2", "Carlos Huamán"),
+        prestamo(3, "L3", "Rosa Condori"),
+    ]
+    fecha = date(2026, 11, 13)
+    devuelto = devolver(prestamos, 2, fecha)
+    assert devuelto is prestamos[1]
+    assert prestamos[0]["devuelto"] == fecha_ya_devuelto
+    assert prestamos[1]["devuelto"] == fecha
+    assert prestamos[2]["devuelto"] is None
