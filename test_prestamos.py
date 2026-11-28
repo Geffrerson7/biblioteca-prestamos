@@ -166,3 +166,11 @@ def test_devolver_actualiza_solo_el_prestamo_pedido():
     assert prestamos[0]["devuelto"] == fecha_ya_devuelto
     assert prestamos[1]["devuelto"] == fecha
     assert prestamos[2]["devuelto"] is None
+
+
+def test_dias_de_atraso_en_la_fecha_limite_es_0():
+    assert dias_de_atraso(date(2026, 11, 10), date(2026, 11, 10)) == 0
+
+
+def test_dias_de_atraso_un_dia_despues_es_1():
+    assert dias_de_atraso(date(2026, 11, 10), date(2026, 11, 11)) == 1

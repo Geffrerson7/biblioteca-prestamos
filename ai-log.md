@@ -79,6 +79,16 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** aceptado. Por qué: cumple las tres reglas del docstring con los mensajes exactos, comprueba "ya devuelto" antes de escribir (no pisa la fecha original) y modifica el dict en vez de reemplazarlo, que es lo que necesita `reporte.py`. El `for … else` es poco común, pero es correcto. Pasarlo a `next(...)` o a una función auxiliar sería un refactor sin un test que lo pida, así que no lo cambié. Si implemento `renovar`, que necesita la misma búsqueda, lo extraeré en un commit `refactor:` aparte.
 - **Cómo lo verifiqué:** `git diff` mostró que solo cambió el cuerpo de `devolver` en `prestamos.py`. `python -m pytest` → `16 passed`. `python reporte.py` mostró en «Días de atraso» Ana 0, Lucía 1, Carlos 2 y Rosa 33, con la multa en `pendiente`. Lucía (devolvió en la fecha límite) debería tener 0, Carlos 1 y Rosa 32: es el error de `dias_de_atraso` que ya había detectado, no de `devolver`, y se corrige en el siguiente paso con test RED + `fix:`. `prestamos.json` no aparece en `git status`. Commit: `feat: devolver`.
 
+### Entrada 5
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** error detectado en `dias_de_atraso` (RED)
+- **Prompt clave (literal):**
+  > Escribe en test_prestamos.py los tests 7 y 8 del plan: test_dias_de_atraso_en_la_fecha_limite_es_0 (límite 2026-11-10, devolución 2026-11-10 → 0) y test_dias_de_atraso_un_dia_despues_es_1 (límite 2026-11-10, devolución 2026-11-11 → 1). Los valores salen del docstring. No modifiques prestamos.py ni los tests existentes.
+- **Qué propuso el agente:** agregó al final de `test_prestamos.py` los dos tests, que llaman directamente a `dias_de_atraso` con fechas, igual que los dos tests de `dias_de_atraso` que ya traía el proyecto. No tocó `prestamos.py`.
+- **Decisión:** aceptado. Por qué: los valores esperados salen del docstring ("0 si se devuelve en la fecha límite o antes"; "límite día 10, devolución día 11 -> 1"), no de lo que devuelve el código. Los tests que traía el proyecto solo probaban devoluciones antes de la fecha límite, por eso el error no se veía. El error estaba a la vista en el reporte después de `feat: devolver`: Lucía, que devolvió en la fecha límite, salía con 1 día de atraso, y Carlos con 2 en vez de 1. Lo corrijo en su origen (`dias_de_atraso`) y no lo compenso dentro de `calcular_multa`.
+- **Cómo lo verifiqué:** `git diff --stat` muestra solo 8 líneas nuevas en `test_prestamos.py`. `python -m pytest` → `2 failed, 16 passed`. Los dos fallan por la aserción (`assert 1 == 0` y `assert 2 == 1`), no por `NotImplementedError`: demuestran el error del código provisto. Commit: `test: dias_de_atraso (RED)`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
