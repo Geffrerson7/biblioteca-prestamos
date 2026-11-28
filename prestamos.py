@@ -114,7 +114,11 @@ def calcular_multa(prestamo):
     - La multa es 50 céntimos por cada día de atraso (usa dias_de_atraso),
       con un máximo de 1000 céntimos (S/ 10.00).
     """
-    raise NotImplementedError("calcular_multa() aún no está implementada")
+    if prestamo["devuelto"] is None:
+        raise ValueError(f"El préstamo {prestamo['id']} no ha sido devuelto")
+
+    dias = dias_de_atraso(prestamo["fecha_limite"], prestamo["devuelto"])
+    return min(dias * MULTA_POR_DIA, MULTA_MAXIMA)
 
 
 def renovar(prestamos, id_prestamo, hoy):

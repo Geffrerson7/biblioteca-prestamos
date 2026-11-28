@@ -109,6 +109,16 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** aceptado. Por qué: cubre cada regla del docstring (el error con su mensaje exacto, 50 céntimos por día y el máximo de 1000) y los casos límite: la fecha límite, heredada de `dias_de_atraso`, y el tope (justo debajo, exacto y superado). Los valores esperados salen del docstring y no de lo que devuelve el código, y el `isinstance(multa, int)` protege la regla de céntimos enteros.
 - **Cómo lo verifiqué:** en `git diff` solo cambia el import y se agregan los 8 tests al final, con los tests existentes y `prestamos.py` intactos. Calculé las fechas a mano: 11-10 + 19 = 11-29, + 20 = 11-30, + 30 = 12-10. `python -m pytest` → `8 failed, 18 passed`, y los 8 fallan con `NotImplementedError: calcular_multa`. Commit: `test: calcular_multa (RED)`.
 
+### Entrada 8
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** GREEN de `calcular_multa`
+- **Prompt clave (literal):**
+  > Implementa `calcular_multa` en `prestamos.py` para que pasen los tests, reutilizando `dias_de_atraso` y las constantes `MULTA_POR_DIA` y `MULTA_MAXIMA`. No modifiques los tests ni ninguna otra función.
+- **Qué propuso el agente:** si `devuelto` es `None`, lanza `ValueError(f"El préstamo {prestamo['id']} no ha sido devuelto")`. Si no, calcula los días con `dias_de_atraso` y devuelve `min(dias * MULTA_POR_DIA, MULTA_MAXIMA)`.
+- **Decisión:** aceptado. Por qué: cumple el docstring con el mensaje exacto, reutiliza `dias_de_atraso` (ya corregida) en vez de repetir la fórmula, no compensa nada y trabaja solo con enteros (céntimos), sin floats. Usa las constantes del módulo en vez de escribir 50 y 1000 a mano.
+- **Cómo lo verifiqué:** `git diff` mostró que solo cambió el cuerpo de `calcular_multa`. `python -m pytest` → `26 passed`. `python reporte.py` muestra Ana S/ 0.00, Lucía S/ 0.00, Carlos S/ 0.50 y Rosa S/ 10.00 (32 días → 1600, con tope 1000), igual que la tabla que había calculado a mano en el plan. `git diff 451250a -- catalogo.py reporte.py` no muestra cambios y `prestamos.json` no aparece en `git status`. Commit: `feat: calcular_multa`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
