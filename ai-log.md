@@ -69,6 +69,16 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** ajustado. Por qué: los tests cubrían las reglas del docstring, pero `test_devolver_actualiza_solo_el_prestamo_pedido` comparaba con `devuelto == prestamos[1]`, y con `==` también pasaría una función que devolviera una copia. Lo cambié a `is` para exigir que `devolver` devuelva el mismo dict de la lista, que es lo que necesita `reporte.py`.
 - **Cómo lo verifiqué:** revisé `git diff test_prestamos.py`: solo cambia la línea del import y se agregan los 6 tests al final, con los tests existentes y la firma del helper intactos. `python -m pytest` da `6 failed, 10 passed` y los 6 fallan con `NotImplementedError: devolver`, no por una aserción mal escrita. Después del ajuste confirmé que la línea dice `assert devuelto is prestamos[1]` y que el diff no cambió en nada más.
 
+### Entrada 4
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** GREEN de `devolver`
+- **Prompt clave (literal):**
+  > Implementa `devolver` en `prestamos.py` para que pasen los tests. No modifiques los tests.
+- **Qué propuso el agente:** implementó `devolver` buscando el préstamo por id con un `for … else`. Si no lo encuentra lanza `ValueError(f"No existe el préstamo {id_prestamo}")` y, si ya tiene `devuelto`, lanza `ValueError(f"El préstamo {id_prestamo} ya fue devuelto")`. En el caso normal asigna la fecha al mismo dict de la lista y lo devuelve. No tocó los tests.
+- **Decisión:** aceptado. Por qué: cumple las tres reglas del docstring con los mensajes exactos, comprueba "ya devuelto" antes de escribir (no pisa la fecha original) y modifica el dict en vez de reemplazarlo, que es lo que necesita `reporte.py`. El `for … else` es poco común, pero es correcto. Pasarlo a `next(...)` o a una función auxiliar sería un refactor sin un test que lo pida, así que no lo cambié. Si implemento `renovar`, que necesita la misma búsqueda, lo extraeré en un commit `refactor:` aparte.
+- **Cómo lo verifiqué:** `git diff` mostró que solo cambió el cuerpo de `devolver` en `prestamos.py`. `python -m pytest` → `16 passed`. `python reporte.py` mostró en «Días de atraso» Ana 0, Lucía 1, Carlos 2 y Rosa 33, con la multa en `pendiente`. Lucía (devolvió en la fecha límite) debería tener 0, Carlos 1 y Rosa 32: es el error de `dias_de_atraso` que ya había detectado, no de `devolver`, y se corrige en el siguiente paso con test RED + `fix:`. `prestamos.json` no aparece en `git status`. Commit: `feat: devolver`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
