@@ -121,8 +121,6 @@ Copia este bloque para cada entrada nueva:
 
 ## Declaración de uso de IA
 
-Completa esta sección al final del examen:
-
-- **Modelo y proveedor:** (por ejemplo: el modelo y el servicio que usaste en OpenCode)
-- **Qué hizo la IA:** ...
-- **Qué hice yo:** ...
+- **Modelo y proveedor:** DeepSeek V4 Flash (gratuito) en OpenCode como agente principal, con los agentes Plan y Build. Claude Code (Claude Opus 5.5, Anthropic) como apoyo para revisar y verificar.
+- **Qué hizo la IA:** OpenCode generó `AGENTS.md` con `/init`, propuso el plan TDD, escribió los tests de `devolver`, `dias_de_atraso` y `calcular_multa` e implementó `devolver`, `calcular_multa` y el `fix:` de `dias_de_atraso`. Claude Code revisó `AGENTS.md` contra el README, criticó el plan, verificó los diffs y las salidas de `python -m pytest` y `python reporte.py` en cada paso, propuso los ajustes (`match` anclado, `is` en vez de `==`, no cambiar la firma del helper), redactó las entradas de esta bitácora y enmendó algunos commits para incluirlas.
+- **Qué hice yo:** dirigí cada paso con los prompts, decidí qué aceptar, ajustar o rechazar del plan y de cada cambio, comprobé que cada RED fallara por la razón correcta (`NotImplementedError` o la aserción del error de `dias_de_atraso`) y que el reporte coincidiera con los valores calculados desde los docstrings, e hice los commits en orden RED → GREEN.
