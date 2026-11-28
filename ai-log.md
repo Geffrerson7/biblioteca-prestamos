@@ -99,6 +99,16 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** aceptado. Por qué: es la corrección mínima y en el origen. Ahora cumple el docstring ("0 si se devuelve en la fecha límite o antes"; "límite día 10, devolución día 11 -> 1") sin tocar los tests ni compensar nada dentro de `calcular_multa`.
 - **Cómo lo verifiqué:** `git show HEAD` muestra que solo cambian esas 2 líneas de `prestamos.py`. `python -m pytest` → `18 passed`: los dos tests RED pasan y los 16 anteriores siguen en verde. `python reporte.py` ahora muestra Ana 0, Lucía 0, Carlos 1 y Rosa 32, los valores que había calculado a mano a partir del docstring. Commit: `fix: dias_de_atraso`.
 
+### Entrada 7
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** RED de `calcular_multa`
+- **Prompt clave (literal):**
+  > Escribe en `test_prestamos.py` los tests 9–16 de `calcular_multa` del plan acordado, con `match` anclado `^...$` en el error y `assert isinstance(multa, int)` en el de 1 día. Crea el préstamo con el helper `prestamo(...)` usando `devuelto=` y sobrescribe `fecha_limite` dentro del test. Actualiza el import. No modifiques `prestamos.py` ni los tests existentes.
+- **Qué propuso el agente:** agregó 8 tests de `calcular_multa` y añadió `calcular_multa` al import: sin devolver da error, en la fecha límite → 0, antes → 0, 1 día → 50 (y es `int`), 3 días → 150, 19 días → 950, 20 días → 1000 y 30 días → 1000. Todos usan fecha límite 2026-11-10.
+- **Decisión:** aceptado. Por qué: cubre cada regla del docstring (el error con su mensaje exacto, 50 céntimos por día y el máximo de 1000) y los casos límite: la fecha límite, heredada de `dias_de_atraso`, y el tope (justo debajo, exacto y superado). Los valores esperados salen del docstring y no de lo que devuelve el código, y el `isinstance(multa, int)` protege la regla de céntimos enteros.
+- **Cómo lo verifiqué:** en `git diff` solo cambia el import y se agregan los 8 tests al final, con los tests existentes y `prestamos.py` intactos. Calculé las fechas a mano: 11-10 + 19 = 11-29, + 20 = 11-30, + 30 = 12-10. `python -m pytest` → `8 failed, 18 passed`, y los 8 fallan con `NotImplementedError: calcular_multa`. Commit: `test: calcular_multa (RED)`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
